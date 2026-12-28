@@ -310,7 +310,7 @@ button, a {
   --focal: 50% 78%;
 }
 
-.hero-photo::after, .promises .photo::after {
+.promises .photo::after {
   content: "";
   position: absolute;
   inset: 0;
