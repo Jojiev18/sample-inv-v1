@@ -298,7 +298,7 @@ button, a {
 
 .hero {
   aspect-ratio: 1.55;
-  color: #fffdf5;
+  color: #fffdf500;
   min-height: 175px;
   overflow: hidden;
 }
@@ -306,7 +306,7 @@ button, a {
 /* Cover crop: a higher second percentage reveals more of the lower photo. */
 
 .hero-photo {
-  background: #647052;
+  background: #fffdf500;
   --focal: 50% 78%;
 }
 
