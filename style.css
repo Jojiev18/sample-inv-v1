@@ -1211,3 +1211,349 @@ body.envelope-active {max-width: none;}
 @media (prefers-reduced-motion: reduce) {
   .envelope-intro,.envelope-intro *,#invitation-page.is-revealed {animation: none !important;transition: none !important;}
 }
+
+/* 12. Envelope pop-in, slow opening, and cover reveal */
+
+.envelope,
+.envelope-trigger {
+  animation: gate-pop-in 1050ms 160ms both;
+}
+
+@keyframes gate-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(.88);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* The flap has two faces, like a real folded piece of paper. */
+.envelope-flap {
+  --flap-edge: polygon(
+    0 0, 100% 0, 98% 13%, 93% 27%, 85% 43%, 73% 61%,
+    62% 80%, 54% 94%, 50% 98%, 46% 94%, 38% 80%,
+    27% 61%, 15% 43%, 7% 27%, 2% 13%
+  );
+  background: none;
+  clip-path: none;
+  transform-style: preserve-3d;
+}
+
+.envelope-flap::before,
+.envelope-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--flap-edge);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.envelope-flap::before {
+  background: linear-gradient(165deg, #bcc9ad, #92a486 54%, #7f9675);
+  box-shadow: inset 0 2px 0 #e8eddb99;
+  transform: translateZ(1px);
+}
+
+.envelope-flap::after {
+  background: linear-gradient(170deg, #a7b796, #687d60);
+  transform: rotateX(180deg) translateZ(1px);
+}
+
+.envelope-intro.gate-unfolding .envelope-trigger {
+  pointer-events: none;
+}
+
+.envelope-intro.gate-unfolding .wax-seal {
+  animation: gate-release-seal 560ms ease-out both;
+}
+
+.envelope-intro.gate-unfolding .envelope-hint {
+  animation: gate-fade 350ms ease-out both;
+}
+
+.envelope-intro.gate-unfolding .envelope-heading {
+  animation: gate-fade 600ms 600ms ease-in-out both;
+}
+
+.envelope-intro.gate-unfolding .envelope-flap {
+  animation: gate-flap-unfold 1550ms 260ms both;
+}
+
+.envelope-intro.gate-letter-up .envelope-letter {
+  animation: gate-letter-lift 1150ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.envelope-intro.gate-departing {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  animation: gate-scene-dissolve 720ms ease-in-out both;
+}
+
+@keyframes gate-release-seal {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(.92) rotate(-7deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(18px) scale(.75) rotate(-15deg);
+  }
+}
+
+@keyframes gate-fade {
+  to { opacity: 0; }
+}
+
+@keyframes gate-flap-unfold {
+  0% {
+    transform: rotateX(0);
+    z-index: 3;
+    animation-timing-function: ease-in;
+  }
+
+  49.9% {
+    transform: rotateX(90deg);
+    z-index: 3;
+  }
+
+  50% {
+    transform: rotateX(90deg);
+    z-index: 0;
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    transform: rotateX(175deg);
+    z-index: 0;
+  }
+}
+
+@keyframes gate-letter-lift {
+  0% { transform: translateY(0); }
+  78% { transform: translateY(-83%); }
+  100% { transform: translateY(-80%); }
+}
+
+@keyframes gate-scene-dissolve {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Animate the cover, not the whole page. Keep the original photo colors. */
+#invitation-page.is-revealed {
+  animation: none;
+}
+
+#invitation-page.is-revealed .hero-photo {
+  animation: cover-photo-emerge 1000ms 80ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes cover-photo-emerge {
+  from {
+    opacity: .42;
+    transform: scale(1.055);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Jojie enters from the left; Claudenne enters from the right. */
+.hero h1.cover-names {
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(8px, 2vw, 25px);
+  z-index: 2;
+}
+
+.cover-name-amp {
+  font: normal .53em/1 var(--script);
+}
+
+.cover-name-left {
+  --name-offset: clamp(-150px, -18vw, -48px);
+}
+
+.cover-name-right {
+  --name-offset: clamp(48px, 18vw, 150px);
+}
+
+.is-revealed .cover-name-left,
+.is-revealed .cover-name-right {
+  animation: cover-names-meet 1250ms 330ms cubic-bezier(.18, .8, .25, 1) both;
+}
+
+.is-revealed .cover-name-amp {
+  animation: cover-text-appear 650ms 930ms ease-out both;
+}
+
+.is-revealed .hero-line {
+  animation: cover-text-appear 850ms 720ms ease-out both;
+}
+
+@keyframes cover-names-meet {
+  from {
+    opacity: 0;
+    transform: translateX(var(--name-offset));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cover-text-appear {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Six decorative butterflies. They fly once and never block taps. */
+.cover-butterflies {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cover-butterflies i {
+  position: absolute;
+  width: clamp(18px, 4vw, 44px);
+  aspect-ratio: 1.35;
+  left: var(--x);
+  top: var(--y);
+  opacity: 0;
+  perspective: 100px;
+  filter: drop-shadow(0 2px 2px #36423255);
+}
+
+.cover-butterflies i::before,
+.cover-butterflies i::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  width: 51%;
+  height: 90%;
+  background: linear-gradient(145deg, #fff8e4 12%, #dfc78c 63%, #8c9d78);
+  border: 1px solid #fff4d9;
+}
+
+.cover-butterflies i::before {
+  right: 50%;
+  border-radius: 80% 40% 65% 50%;
+  transform-origin: right center;
+}
+
+.cover-butterflies i::after {
+  left: 50%;
+  border-radius: 40% 80% 50% 65%;
+  transform-origin: left center;
+}
+
+.is-revealed .cover-butterflies i {
+  animation: butterfly-drift var(--flight) var(--delay) ease-out both;
+}
+
+.is-revealed .cover-butterflies i::before,
+.is-revealed .cover-butterflies i::after {
+  animation: butterfly-flutter 340ms ease-in-out var(--delay) 7 alternate both;
+}
+
+.cover-butterflies i:nth-child(1) {
+  --x: 10%; --y: 76%; --dx: 18vw; --dy: -29vh;
+  --turn: 22deg; --delay: 720ms; --flight: 2450ms;
+}
+
+.cover-butterflies i:nth-child(2) {
+  --x: 80%; --y: 70%; --dx: -15vw; --dy: -23vh;
+  --turn: -27deg; --delay: 850ms; --flight: 2200ms;
+}
+
+.cover-butterflies i:nth-child(3) {
+  --x: 31%; --y: 86%; --dx: -22vw; --dy: -26vh;
+  --turn: -30deg; --delay: 950ms; --flight: 2550ms;
+}
+
+.cover-butterflies i:nth-child(4) {
+  --x: 66%; --y: 87%; --dx: 24vw; --dy: -32vh;
+  --turn: 28deg; --delay: 1020ms; --flight: 2600ms;
+}
+
+.cover-butterflies i:nth-child(5) {
+  --x: 19%; --y: 53%; --dx: 13vw; --dy: -25vh;
+  --turn: 14deg; --delay: 1120ms; --flight: 2160ms;
+}
+
+.cover-butterflies i:nth-child(6) {
+  --x: 87%; --y: 58%; --dx: -22vw; --dy: -20vh;
+  --turn: -23deg; --delay: 1160ms; --flight: 2350ms;
+}
+
+@keyframes butterfly-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(.65);
+  }
+
+  18% { opacity: .9; }
+
+  55% {
+    opacity: .85;
+    transform: translate(calc(var(--dx) * .4), calc(var(--dy) * .63))
+      rotate(calc(var(--turn) * -.4)) scale(.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.7);
+  }
+}
+
+@keyframes butterfly-flutter {
+  from { transform: rotateY(12deg); }
+  to { transform: rotateY(72deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #invitation-page.is-revealed .hero-photo,
+  .is-revealed .cover-names span,
+  .is-revealed .hero-line {
+    animation: none;
+  }
+
+  .cover-butterflies {
+    display: none;
+  }
+}
