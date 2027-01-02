@@ -1,155 +1,247 @@
 'use strict';
 
-// ENVELOPE INTRO. The invitation stays available if JavaScript is blocked.
+// 01. Photo slots. Missing files leave the labeled frame in place.
+function loadPhoto(frame) {
+  const image = new Image();
+  image.alt = frame.dataset.alt || '';
+  image.decoding = 'async';
+
+  image.addEventListener('load', () => {
+    frame.prepend(image);
+    frame.classList.add('has-image');
+  }, { once: true });
+
+  image.src = frame.dataset.src;
+}
+
+const frames = [...document.querySelectorAll('.photo[data-src]')];
+const cover = document.querySelector('.hero-photo[data-src]');
+
+// Start loading the cover while guests are looking at the envelope.
+if (cover) loadPhoto(cover);
+
+const otherFrames = frames.filter(frame => frame !== cover);
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      loadPhoto(entry.target);
+    }
+  }, { rootMargin: '200px' });
+
+  otherFrames.forEach(frame => observer.observe(frame));
+} else {
+  otherFrames.forEach(loadPhoto);
+}
+
+// 02. Envelope: release seal, unfold flap, lift letter, then reveal.
 const envelopeIntro = document.querySelector('#envelope-intro');
 const envelopeTrigger = document.querySelector('#envelope-trigger');
 const invitationPage = document.querySelector('#invitation-page');
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let opening = false;
-let revealTimer;
+const flap = envelopeIntro.querySelector('.envelope-flap');
+const letter = envelopeIntro.querySelector('.envelope-letter');
+const hint = envelopeTrigger.querySelector('.envelope-hint');
+const home = document.querySelector('#home');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let isOpening = false;
 
-function revealInvitation() {
-  if (envelopeIntro.hidden) return;
-  clearTimeout(revealTimer);
-  envelopeIntro.hidden = true;
-  document.body.classList.remove('envelope-active');
-  invitationPage.hidden = false;
-  invitationPage.classList.add('is-revealed');
-  const hashTarget = document.getElementById(location.hash.slice(1));
-  const home = document.querySelector('#home');
-  window.scrollTo({top: 0, behavior: 'instant'});
-  if (hashTarget && invitationPage.contains(hashTarget) && hashTarget.matches('main section[id]')) {
-    hashTarget.focus({preventScroll: true});
-    hashTarget.scrollIntoView({behavior: 'instant'});
+function playStep(className, element, animationName, fallbackMs) {
+  return new Promise(resolve => {
+    const timer = window.setTimeout(finish, fallbackMs);
+
+    function finish() {
+      window.clearTimeout(timer);
+      element.removeEventListener('animationend', onAnimation);
+      element.removeEventListener('animationcancel', onAnimation);
+      resolve();
+    }
+
+    function onAnimation(event) {
+      if (event.target === element && event.animationName === animationName) {
+        finish();
+      }
+    }
+
+    element.addEventListener('animationend', onAnimation);
+    element.addEventListener('animationcancel', onAnimation);
+    envelopeIntro.classList.add(className);
+  });
+}
+
+function focusInvitation() {
+  const linkedSection = document.getElementById(location.hash.slice(1));
+
+  if (linkedSection && invitationPage.contains(linkedSection) &&
+      linkedSection.matches('main section[id]')) {
+    linkedSection.focus({ preventScroll: true });
+    if (linkedSection === home) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      linkedSection.scrollIntoView({ behavior: 'instant' });
+    }
   } else {
-    home.focus({preventScroll: true});
+    home.focus({ preventScroll: true });
   }
 }
 
-envelopeIntro.addEventListener('animationend', event => {
-  if (event.target === envelopeIntro && event.animationName === 'envelope-scene-out') revealInvitation();
-});
-envelopeTrigger.addEventListener('click', () => {
-  if (opening) return;
-  opening = true;
+envelopeTrigger.addEventListener('click', async () => {
+  if (isOpening) return;
+
+  isOpening = true;
   envelopeTrigger.setAttribute('aria-disabled', 'true');
-  envelopeTrigger.querySelector('.envelope-hint').textContent = 'Opening invitation';
-  if (motion.matches) {
-    revealInvitation();
+  hint.textContent = 'Opening invitation';
+
+  if (!reduceMotion.matches) {
+    // The home stays hidden for both of these steps.
+    await playStep('gate-unfolding', flap, 'gate-flap-unfold', 2050);
+
+    if (!reduceMotion.matches) {
+      await playStep('gate-letter-up', letter, 'gate-letter-lift', 1350);
+    }
+  }
+
+  if (reduceMotion.matches) {
+    envelopeIntro.hidden = true;
+    document.body.classList.remove('envelope-active');
+    invitationPage.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    focusInvitation();
     return;
   }
-  const rawDuration = getComputedStyle(envelopeIntro).getPropertyValue('--open-duration').trim();
-  const amount = Number.parseFloat(rawDuration);
-  const milliseconds = Number.isFinite(amount) ? amount * (rawDuration.endsWith('ms') ? 1 : 1000) : 3300;
-  envelopeIntro.classList.add('is-opening');
-  revealTimer = setTimeout(revealInvitation, Math.max(0, milliseconds) + 200);
+
+  // Keep the envelope on top while its background fades into the cover.
+  const transition = playStep('gate-departing', envelopeIntro, 'gate-scene-dissolve', 950);
+
+  invitationPage.inert = true;
+  invitationPage.hidden = false;
+  document.body.classList.remove('envelope-active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  invitationPage.classList.add('is-revealed');
+
+  await transition;
+  envelopeIntro.hidden = true;
+  invitationPage.inert = false;
+  focusInvitation();
 });
 
-// Guest navigation: menu links and sticky header are unchanged, except RSVP is gone.
+// 03. Guest navigation.
 const menu = document.querySelector('#menu');
 const openMenu = document.querySelector('#open-menu');
+const closeMenu = document.querySelector('#close-menu');
+let destination = null;
+
 openMenu.addEventListener('click', () => {
   if (menu.open) return;
   menu.showModal();
   openMenu.setAttribute('aria-expanded', 'true');
   document.body.classList.add('menu-open');
 });
-document.querySelector('#close-menu').addEventListener('click', () => menu.close());
-let destination = null;
+
+closeMenu.addEventListener('click', () => menu.close());
+
 menu.addEventListener('close', () => {
   openMenu.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('menu-open');
-  if (destination) {
-    const section = destination;
-    destination = null;
-    history.pushState(null, '', '#' + section.id);
-    section.focus({preventScroll: true});
-    section.scrollIntoView();
+
+  if (!destination) {
+    openMenu.focus({ preventScroll: true });
+    return;
+  }
+
+  const section = destination;
+  destination = null;
+  history.pushState(null, '', '#' + section.id);
+  section.focus({ preventScroll: true });
+
+  if (section === home) {
+    window.scrollTo({ top: 0 });
   } else {
-    openMenu.focus({preventScroll: true});
+    section.scrollIntoView();
   }
 });
+
 menu.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
+
   if (link) {
     destination = document.getElementById(link.hash.slice(1));
+
     if (destination) {
       event.preventDefault();
       menu.close();
     }
     return;
   }
+
   const bounds = menu.getBoundingClientRect();
-  if (event.target === menu && (event.clientX < bounds.left || event.clientX > bounds.right)) menu.close();
+  const outside = event.clientX < bounds.left || event.clientX > bounds.right;
+
+  if (event.target === menu && outside) menu.close();
 });
 
-// Wedding countdown: Friday, January 29, 2027, 1:30 PM Philippine time (UTC+08:00).
+// 04. Countdown: January 29, 2027 at 1:30 PM Philippine time.
 const wedding = Date.parse('2027-01-29T13:30:00+08:00');
 const weddingMidnight = Date.parse('2027-01-29T00:00:00+08:00');
 const nextMidnight = Date.parse('2027-01-30T00:00:00+08:00');
 const clock = ['days', 'hours', 'minutes', 'seconds'].map(id => document.getElementById(id));
 const note = document.querySelector('#count-note');
+
 function updateCountdown() {
   const now = Date.now();
   const left = Math.max(0, Math.ceil((wedding - now) / 1000));
-  const values = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
+
+  const values = [
+    Math.floor(left / 86400),
+    Math.floor(left / 3600) % 24,
+    Math.floor(left / 60) % 60,
+    left % 60
+  ];
+
   values.forEach((value, index) => {
     const text = String(value).padStart(2, '0');
     if (clock[index].textContent !== text) clock[index].textContent = text;
   });
+
   note.hidden = now < weddingMidnight;
-  note.textContent = now >= nextMidnight ? 'Thank you for celebrating with us!' : 'Today is our wedding day!';
+  note.textContent = now >= nextMidnight
+    ? 'Thank you for celebrating with us!'
+    : 'Today is our wedding day!';
+
   return now < nextMidnight;
 }
+
 if (updateCountdown()) {
-  const timer = setInterval(() => {
-    if (!updateCountdown()) clearInterval(timer);
+  const timer = window.setInterval(() => {
+    if (!updateCountdown()) window.clearInterval(timer);
   }, 1000);
 }
 
-// January calendar. Weeks begin on Sunday.
+// 05. January calendar. Weeks begin on Sunday.
 const calendar = document.querySelector('#calendar-days');
 const firstWeekday = new Date(Date.UTC(2027, 0, 1)).getUTCDay();
+
 for (let day = 1 - firstWeekday; day <= 31;) {
   const row = calendar.insertRow();
+
   for (let column = 0; column < 7; column++, day++) {
     const cell = row.insertCell();
     if (day < 1 || day > 31) continue;
+
     if (day === 29) {
       const mark = document.createElement('mark');
       mark.textContent = '29';
       mark.setAttribute('aria-label', '29, wedding day');
       cell.append(mark);
-    } else cell.textContent = day;
+    } else {
+      cell.textContent = day;
+    }
   }
 }
 
-// Photo slots. Keep the frame if its file has not been uploaded yet.
-function loadPhoto(frame) {
-  const image = new Image();
-  image.alt = frame.dataset.alt || '';
-  image.decoding = 'async';
-  image.addEventListener('load', () => {
-    frame.prepend(image);
-    frame.classList.add('has-image');
-  }, {once: true});
-  image.src = frame.dataset.src;
-}
-const frames = document.querySelectorAll('.photo[data-src]');
-const cover = document.querySelector('.hero-photo[data-src]');
-if (cover) loadPhoto(cover); // Preload the cover during the envelope intro.
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      observer.unobserve(entry.target);
-      loadPhoto(entry.target);
-    });
-  }, {rootMargin: '200px'});
-  frames.forEach(frame => { if (frame !== cover) observer.observe(frame); });
-} else frames.forEach(frame => { if (frame !== cover) loadPhoto(frame); });
-
-// Show the first screen only when its controls are ready.
+// Show the intro only after all its controls are ready.
+// If JavaScript is blocked, the invitation itself remains visible.
 invitationPage.hidden = true;
 document.body.classList.add('envelope-active');
 envelopeIntro.hidden = false;
