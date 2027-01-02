@@ -299,3 +299,92 @@ for (let day = 1 - firstWeekday; day <= 31;) {
 invitationPage.hidden = true;
 document.body.classList.add('envelope-active');
 envelopeIntro.hidden = false;
+
+
+// 06. Wedding music: start on the envelope tap, pause when guests leave.
+(() => {
+  const intro = document.querySelector('#envelope-intro');
+  const bar = document.querySelector('#invitation-page .bar');
+  if (!intro || !bar) return;
+
+  const audio = document.createElement('audio');
+  audio.preload = 'none';
+  audio.src = 'wedding-song.mp3'; // Exact filename, beside index.html.
+  document.body.append(audio);
+
+  const musicButton = document.createElement('button');
+  musicButton.type = 'button';
+  musicButton.className = 'music-toggle';
+  musicButton.textContent = 'Play music';
+  bar.prepend(musicButton);
+
+  let openingMusicRequested = false;
+  let starting = false;
+  let requestId = 0;
+
+  function syncMusicButton() {
+    musicButton.textContent = !audio.paused && !audio.ended
+      ? 'Pause music'
+      : 'Play music';
+  }
+
+  function startMusic() {
+    if (starting || document.hidden) return;
+
+    musicButton.textContent = 'Starting music…';
+    starting = true;
+    const id = ++requestId;
+
+    // Call play() directly during the tap. Do not wait for the animation.
+    Promise.resolve(audio.play())
+      .then(() => {
+        if (id !== requestId) return;
+        starting = false;
+        if (document.hidden) audio.pause();
+        syncMusicButton();
+      })
+      .catch(error => {
+        if (id !== requestId) return;
+        starting = false;
+        musicButton.textContent = error.name === 'NotSupportedError' || audio.error
+          ? 'Music unavailable'
+          : 'Play music';
+      });
+  }
+
+  function stopMusic() {
+    requestId++;
+    starting = false;
+    audio.pause();
+    syncMusicButton();
+  }
+
+  // Capture the real tap before the existing envelope animation handler.
+  intro.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest('#envelope-trigger, .play-opening')) return;
+    if (openingMusicRequested) return;
+
+    openingMusicRequested = true;
+    startMusic();
+  }, true);
+
+  musicButton.addEventListener('click', () => {
+    if (starting || !audio.paused) {
+      stopMusic();
+    } else {
+      if (audio.error) audio.load();
+      startMusic();
+    }
+  });
+
+  audio.addEventListener('playing', syncMusicButton);
+  audio.addEventListener('pause', syncMusicButton);
+  audio.addEventListener('ended', syncMusicButton);
+
+  // Stop when navigating away, closing the tab, or switching apps/tabs.
+  window.addEventListener('pagehide', stopMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopMusic();
+  });
+})();
