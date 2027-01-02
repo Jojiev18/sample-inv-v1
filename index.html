@@ -8,6 +8,37 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Montserrat:wght@400;500;600;700&amp;family=Oooh+Baby&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+
+  <style>
+    /* Secondary Sponsors only: keep each Excel pair on the same row. */
+    #entourage .secondary-pairs {
+      display: grid;
+      gap: clamp(24px, 5vw, 54px);
+    }
+
+    #entourage .sponsor-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(8px, 3vw, 24px);
+      row-gap: .3rem;
+      align-items: start;
+    }
+
+    #entourage .sponsor-pair h4 {
+      margin-bottom: .4rem;
+    }
+
+    #entourage .sponsor-pair p {
+      font-size: clamp(.65rem, 2.15vw, 1.12rem);
+      line-height: 1.55;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    #entourage .sponsor-pair--center > * {
+      grid-column: 1 / -1;
+    }
+  </style>
 </head>
 
 <body>
@@ -270,30 +301,71 @@
             </div>
 
             <h3 class="script">Secondary Sponsors</h3>
-            <div class="name-pair">
-              <div><h4>Matron of Honor</h4><ul><li>Ariane Faye L. Baniaga</li></ul></div>
-              <div><h4>Best Man</h4><ul><li>Joemel Jhoy F. Villanueva</li></ul></div>
-            </div>
-            <div class="name-pair">
-              <div>
-                <h4>Bridesmaids</h4>
-                <ul><li>Ma. Princess Jane F. Villanueva</li><li>Brenda Mae O. Villa</li><li>Carol Sheena Morales</li><li>Name to be added</li></ul>
+
+            <!-- SECONDARY SPONSORS: each row follows the Excel order, left then right. -->
+            <div class="secondary-pairs">
+              <div class="sponsor-pair">
+                <h4>Best Man</h4>
+                <h4>Matron of Honor</h4>
+                <p>Joemel Jhoy F. Villanueva</p>
+                <p>Ariane Faye L. Baniaga</p>
               </div>
-              <div>
+
+              <div class="sponsor-pair">
+                <h4>Candle</h4>
+                <h4>Candle</h4>
+                <p>Don Randell P. Oril</p>
+                <p>Mildred V. Bacay</p>
+              </div>
+
+              <div class="sponsor-pair">
+                <h4>Cord</h4>
+                <h4>Cord</h4>
+                <p>Noel T. Pinero Jr.</p>
+                <p>Brenda Mae O. Villa</p>
+              </div>
+
+              <div class="sponsor-pair">
+                <h4>Veil</h4>
+                <h4>Veil</h4>
+                <p>John Fabb A. Escarez</p>
+                <p>Carol Sheena Morales</p>
+              </div>
+
+              <div class="sponsor-pair">
                 <h4>Groomsmen</h4>
-                <ul><li>Eugene D. Francisco</li><li>Jerome C. Guerrero</li><li>Jerson F. Delgado</li><li>Name to be added</li></ul>
+                <h4>Bridesmaids</h4>
+                <!-- Pair 1 -->
+                <p>Eugene D. Francisco</p>
+                <p>Ma. Princess Jane F. Villanueva</p>
+                <!-- Pair 2 -->
+                <p>Jerome C. Guerrero</p>
+                <p>Mars Nicole D. Guerrero</p>
+                <!-- Pair 3 -->
+                <p>Jerson F. Delgado</p>
+                <p>Lennie H. Lucena</p>
+              </div>
+
+              <div class="sponsor-pair">
+                <h4>Bible Bearer</h4>
+                <h4>Flower Girls</h4>
+                <p>Liam Carl M. Data.</p>
+                <p>Bobbie</p>
+                <span aria-hidden="true"></span>
+                <p>Aya</p>
+              </div>
+
+              <div class="sponsor-pair">
+                <h4>Ring Bearer</h4>
+                <span aria-hidden="true"></span>
+                <p>Derick Paul V. Mabini</p>
+              </div>
+
+              <div class="sponsor-pair sponsor-pair--center">
+                <h4>Coin Bearer</h4>
+                <p>Khaileb Aiden Masangkay</p>
               </div>
             </div>
-            <div class="name-pair">
-              <div><h4>Candle Sponsors</h4><ul><li>Name to be added</li><li>Name to be added</li></ul></div>
-              <div><h4>Veil Sponsors</h4><ul><li>Name to be added</li><li>Name to be added</li></ul></div>
-            </div>
-            <div><h4>Cord Sponsors</h4><ul><li>Name to be added</li><li>Name to be added</li></ul></div>
-            <div class="name-pair">
-              <div><h4>Little Bride</h4><ul><li>Name to be added</li></ul></div>
-              <div><h4>Little Groom</h4><ul><li>Name to be added</li></ul></div>
-            </div>
-            <div><h4>Ring Bearer</h4><ul><li>Derick Paul V. Mabini</li></ul></div>
           </div>
         </div>
       </section>
