@@ -17,7 +17,6 @@ function loadPhoto(frame) {
 const frames = [...document.querySelectorAll('.photo[data-src]')];
 const cover = document.querySelector('.hero-photo[data-src]');
 
-// Preload the cover while guests are looking at the envelope.
 if (cover) loadPhoto(cover);
 
 const otherFrames = frames.filter(frame => frame !== cover);
@@ -36,7 +35,75 @@ if ('IntersectionObserver' in window) {
   otherFrames.forEach(loadPhoto);
 }
 
-// 02. Envelope and optional animation.
+// 02. Wedding music. Call play() during the tap, before animation awaits.
+const weddingMusic = document.querySelector('#wedding-music');
+const musicButton = document.querySelector('#music-toggle');
+let musicStarting = false;
+let musicAttempt = 0;
+
+function syncMusicButton() {
+  if (weddingMusic.error) {
+    musicButton.textContent = 'Music unavailable';
+  } else if (musicStarting) {
+    musicButton.textContent = 'Cancel music';
+  } else {
+    musicButton.textContent = weddingMusic.paused ? 'Play music' : 'Pause music';
+  }
+}
+
+function startMusic() {
+  if (document.hidden || musicStarting || !weddingMusic.paused) return;
+
+  if (weddingMusic.error) weddingMusic.load();
+
+  const attempt = ++musicAttempt;
+  musicStarting = true;
+  syncMusicButton();
+
+  // A failed playback request never blocks the invitation from opening.
+  try {
+    Promise.resolve(weddingMusic.play())
+      .catch(() => {
+        // Blocked playback can be retried from the Play music button.
+      })
+      .finally(() => {
+        if (attempt !== musicAttempt) return;
+        musicStarting = false;
+        if (document.hidden) weddingMusic.pause();
+        syncMusicButton();
+      });
+  } catch {
+    musicStarting = false;
+    syncMusicButton();
+  }
+}
+
+function pauseMusic() {
+  musicAttempt++;
+  musicStarting = false;
+  weddingMusic.pause();
+  syncMusicButton();
+}
+
+musicButton.hidden = false;
+musicButton.addEventListener('click', () => {
+  if (musicStarting || !weddingMusic.paused) {
+    pauseMusic();
+  } else {
+    startMusic();
+  }
+});
+
+['playing', 'pause', 'ended', 'error'].forEach(eventName => {
+  weddingMusic.addEventListener(eventName, syncMusicButton);
+});
+
+window.addEventListener('pagehide', pauseMusic);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseMusic();
+});
+
+// 03. Envelope and optional animation.
 const envelopeIntro = document.querySelector('#envelope-intro');
 const envelopeTrigger = document.querySelector('#envelope-trigger');
 const invitationPage = document.querySelector('#invitation-page');
@@ -52,7 +119,6 @@ function shouldReduceMotion() {
     !document.documentElement.classList.contains('motion-opt-in');
 }
 
-// This button is created here, so index.html does not need another edit.
 const playButton = document.createElement('button');
 playButton.type = 'button';
 playButton.className = 'play-opening';
@@ -63,8 +129,9 @@ envelopeIntro.querySelector('.envelope-layout').append(playButton);
 function updateOpeningChoice() {
   if (isOpening) return;
 
-  playButton.hidden = !shouldReduceMotion();
-  hint.textContent = shouldReduceMotion()
+  const reduced = shouldReduceMotion();
+  playButton.hidden = !reduced;
+  hint.textContent = reduced
     ? 'Tap the seal to open without animation'
     : 'Tap the seal to open';
 }
@@ -100,7 +167,6 @@ function playStep(className, element, animationName, fallbackMs) {
   });
 }
 
-// scroll-behavior is normally smooth. Temporarily use auto for the reveal.
 function scrollImmediately(callback) {
   const root = document.documentElement;
   const previous = root.style.scrollBehavior;
@@ -131,8 +197,10 @@ async function openInvitation(playAnimation = false) {
   if (isOpening) return;
   isOpening = true;
 
+  // Start while the browser still has the guest's tap.
+  startMusic();
+
   if (playAnimation) {
-    // Explicit choice for this page visit only. No device settings change.
     document.documentElement.classList.add('motion-opt-in');
   }
 
@@ -157,7 +225,6 @@ async function openInvitation(playAnimation = false) {
     return;
   }
 
-  // The envelope remains above the cover during the crossfade.
   const transition = playStep(
     'gate-departing',
     envelopeIntro,
@@ -181,7 +248,7 @@ async function openInvitation(playAnimation = false) {
 envelopeTrigger.addEventListener('click', () => openInvitation());
 playButton.addEventListener('click', () => openInvitation(true));
 
-// 03. Guest navigation.
+// 04. Guest navigation.
 const menu = document.querySelector('#menu');
 const openMenu = document.querySelector('#open-menu');
 const closeMenu = document.querySelector('#close-menu');
@@ -236,7 +303,7 @@ menu.addEventListener('click', event => {
   if (event.target === menu && outside) menu.close();
 });
 
-// 04. Countdown: January 29, 2027 at 1:30 PM Philippine time.
+// 05. Countdown: January 29, 2027 at 1:30 PM Philippine time.
 const wedding = Date.parse('2027-01-29T13:30:00+08:00');
 const weddingMidnight = Date.parse('2027-01-29T00:00:00+08:00');
 const nextMidnight = Date.parse('2027-01-30T00:00:00+08:00');
@@ -273,7 +340,7 @@ if (updateCountdown()) {
   }, 1000);
 }
 
-// 05. January calendar. Weeks begin on Sunday.
+// 06. January calendar. Weeks begin on Sunday.
 const calendar = document.querySelector('#calendar-days');
 const firstWeekday = new Date(Date.UTC(2027, 0, 1)).getUTCDay();
 
@@ -295,96 +362,7 @@ for (let day = 1 - firstWeekday; day <= 31;) {
   }
 }
 
-// Show the intro only after its controls are ready.
+// Show the intro after its controls are ready.
 invitationPage.hidden = true;
 document.body.classList.add('envelope-active');
 envelopeIntro.hidden = false;
-
-
-// 06. Wedding music: start on the envelope tap, pause when guests leave.
-(() => {
-  const intro = document.querySelector('#envelope-intro');
-  const bar = document.querySelector('#invitation-page .bar');
-  if (!intro || !bar) return;
-
-  const audio = document.createElement('audio');
-  audio.preload = 'none';
-  audio.src = 'wedding-song.mp3'; // Exact filename, beside index.html.
-  document.body.append(audio);
-
-  const musicButton = document.createElement('button');
-  musicButton.type = 'button';
-  musicButton.className = 'music-toggle';
-  musicButton.textContent = 'Play music';
-  bar.prepend(musicButton);
-
-  let openingMusicRequested = false;
-  let starting = false;
-  let requestId = 0;
-
-  function syncMusicButton() {
-    musicButton.textContent = !audio.paused && !audio.ended
-      ? 'Pause music'
-      : 'Play music';
-  }
-
-  function startMusic() {
-    if (starting || document.hidden) return;
-
-    musicButton.textContent = 'Starting music…';
-    starting = true;
-    const id = ++requestId;
-
-    // Call play() directly during the tap. Do not wait for the animation.
-    Promise.resolve(audio.play())
-      .then(() => {
-        if (id !== requestId) return;
-        starting = false;
-        if (document.hidden) audio.pause();
-        syncMusicButton();
-      })
-      .catch(error => {
-        if (id !== requestId) return;
-        starting = false;
-        musicButton.textContent = error.name === 'NotSupportedError' || audio.error
-          ? 'Music unavailable'
-          : 'Play music';
-      });
-  }
-
-  function stopMusic() {
-    requestId++;
-    starting = false;
-    audio.pause();
-    syncMusicButton();
-  }
-
-  // Capture the real tap before the existing envelope animation handler.
-  intro.addEventListener('click', event => {
-    if (!(event.target instanceof Element)) return;
-    if (!event.target.closest('#envelope-trigger, .play-opening')) return;
-    if (openingMusicRequested) return;
-
-    openingMusicRequested = true;
-    startMusic();
-  }, true);
-
-  musicButton.addEventListener('click', () => {
-    if (starting || !audio.paused) {
-      stopMusic();
-    } else {
-      if (audio.error) audio.load();
-      startMusic();
-    }
-  });
-
-  audio.addEventListener('playing', syncMusicButton);
-  audio.addEventListener('pause', syncMusicButton);
-  audio.addEventListener('ended', syncMusicButton);
-
-  // Stop when navigating away, closing the tab, or switching apps/tabs.
-  window.addEventListener('pagehide', stopMusic);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopMusic();
-  });
-})();
