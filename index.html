@@ -1,463 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The wedding of Jojie and Claudenne, Friday, January 29, 2027.">
-  <title>Jojie &amp; Claudenne | Wedding Invitation</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Montserrat:wght@400;500;600;700&amp;family=Oooh+Baby&amp;display=swap">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<section class="paper dress" id="dress-code" aria-labelledby="dress-title">
+  <div class="dress-heading">
+    <h2 class="formal display" id="dress-title"><i>D</i>ress <i>C</i>ode</h2>
+    <p class="formal feature">The Colors</p>
 
-  <style>
-    /* Secondary Sponsors only: keep each Excel pair on the same row. */
-    #entourage .secondary-pairs {
-      display: grid;
-      gap: clamp(24px, 5vw, 54px);
-    }
+    <ul class="swatches dress-palette" aria-label="Wedding color palette">
+      <li style="--swatch: #566c37" aria-label="Olive green"></li>
+      <li style="--swatch: #a3c14a" aria-label="Yellow green"></li>
+      <li style="--swatch: #ced8a4" aria-label="Light sage"></li>
+      <li style="--swatch: #8b3050" aria-label="Berry"></li>
+      <li style="--swatch: #c35d81" aria-label="Rose pink"></li>
+      <li style="--swatch: #d2c7bf" aria-label="Warm taupe"></li>
+    </ul>
+  </div>
 
-    #entourage .sponsor-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(8px, 3vw, 24px);
-      row-gap: .3rem;
-      align-items: start;
-    }
+  <div class="dress-sponsors">
+    <!-- PHOTO SLOT: Left attire illustration. -->
+    <div class="photo attire-art" data-src="images/attire-left.jpg" data-alt="Principal sponsor attire example">
+      <span class="slot" aria-hidden="true">Left attire illustration</span>
+    </div>
 
-    #entourage .sponsor-pair h4 {
-      margin-bottom: .4rem;
-    }
+    <div class="dress-sponsor-copy">
+      <h3>Principal Sponsors</h3>
 
-    #entourage .sponsor-pair p {
-      font-size: clamp(.65rem, 2.15vw, 1.12rem);
-      line-height: 1.55;
-      text-transform: uppercase;
-      overflow-wrap: anywhere;
-    }
-
-    #entourage .sponsor-pair--center > * {
-      grid-column: 1 / -1;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- ENVELOPE INTRO: the arch background is optional and configured in style.css. -->
-  <section class="envelope-intro" id="envelope-intro" aria-labelledby="envelope-title" hidden>
-    <div class="envelope-layout">
-      <div class="envelope-heading">
-        <p class="envelope-kicker">The Wedding of Jojie &amp; Claudenne</p>
-        <h1 id="envelope-title">You are Invited!</h1>
+      <div class="dress-role">
+        <h4>Ninong:</h4>
+        <p>Barong and black slacks</p>
       </div>
 
-      <div class="envelope-stage">
-        <div class="envelope" aria-hidden="true">
-          <div class="envelope-back"></div>
-          <div class="envelope-letter">
-            <span>J &amp; C</span>
-            <small>JANUARY 29, 2027</small>
-          </div>
-          <div class="envelope-pocket"></div>
-          <div class="envelope-flap"></div>
-        </div>
-
-        <button class="envelope-trigger" id="envelope-trigger" type="button" aria-controls="invitation-page">
-          <span class="wax-seal" aria-hidden="true">J&amp;C</span>
-          <span class="envelope-hint">Tap the seal to open</span>
-        </button>
+      <div class="dress-role">
+        <h4>Ninang:</h4>
+        <p>Dress</p>
       </div>
     </div>
-  </section>
 
-  <div id="invitation-page">
-    <a class="skip" href="#home">Skip to invitation</a>
-
-    <header class="bar">
-      <button class="hamburger" id="open-menu" type="button" aria-label="Open invitation menu" aria-controls="menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </header>
-
-    <dialog class="drawer" id="menu" aria-labelledby="menu-title">
-      <button class="close" id="close-menu" type="button" aria-label="Close menu">&times;</button>
-      <nav aria-label="Invitation sections">
-        <a href="#home" id="menu-title">Jojie &amp; Claudenne</a>
-        <a href="#details">Finer Details</a>
-        <a href="#entourage">Entourage</a>
-        <a href="#reminders">Gentle Reminders</a>
-        <a href="#story">Our Story</a>
-        <a href="#gallery">Pre-wedding Photoshoot</a>
-      </nav>
-    </dialog>
-
-    <main>
-      <section id="home" class="hero overlay" tabindex="-1" aria-labelledby="cover-title">
-        <!-- PHOTO SLOT: Cover background. -->
-        <div class="photo bleed hero-photo" data-src="NEL08990.JPEG" data-alt="">
-          <span class="slot" aria-hidden="true">Cover background</span>
-        </div>
-
-        <div class="cover-butterflies" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-
-        <h1 class="cover-names" id="cover-title">
-          <span class="cover-name-left">Jojie</span>
-          <span class="cover-name-amp">&amp;</span>
-          <span class="cover-name-right">Claudenne</span>
-        </h1>
-        <p class="hero-line">a love<br>perfectly<br>made</p>
-      </section>
-
-      <section class="paper split intro" aria-label="You are invited">
-        <div class="polaroid">
-          <!-- PHOTO SLOT: Invitation polaroid. -->
-          <div class="photo" data-src="coverbg2.JPEG" data-alt="Invitation polaroid">
-            <span class="slot" aria-hidden="true">Invitation polaroid</span>
-          </div>
-        </div>
-        <div class="announcement">
-          <p class="formal">You are invited</p>
-          <div class="announcement-names">
-            <span>Jojie <small>&amp;</small></span><span>Claudenne</span>
-          </div>
-          <p class="formal">Are getting married!</p>
-        </div>
-      </section>
-
-      <section class="countdown overlay" aria-labelledby="count-title">
-        <!-- PHOTO SLOT: Countdown background. -->
-        <div class="photo bleed count-photo" data-src="NEL09111.JPEG" data-alt="">
-          <span class="slot" aria-hidden="true">Countdown background</span>
-        </div>
-        <div class="count-content">
-          <h2 id="count-title" class="formal">Days before we say &ldquo;I do&rdquo;</h2>
-          <div class="clock" role="group" aria-label="Countdown to the ceremony">
-            <div><strong id="days">00</strong><span>Days</span></div>
-            <b aria-hidden="true">:</b>
-            <div><strong id="hours">00</strong><span>Hours</span></div>
-            <b aria-hidden="true">:</b>
-            <div><strong id="minutes">00</strong><span>Minutes</span></div>
-            <b aria-hidden="true">:</b>
-            <div><strong id="seconds">00</strong><span>Seconds</span></div>
-          </div>
-          <p id="count-note" hidden>Today is our wedding day!</p>
-        </div>
-      </section>
-
-      <section id="details" class="paper split save-date" tabindex="-1" aria-labelledby="save-title">
-        <div>
-          <h2 class="script" id="save-title">Save the Date</h2>
-          <p class="month">January 2027</p>
-          <table class="calendar" aria-label="January 2027, wedding on Friday the 29th">
-            <thead>
-              <tr>
-                <th scope="col">sun</th><th scope="col">mon</th><th scope="col">tue</th>
-                <th scope="col">wed</th><th scope="col">thu</th><th scope="col">fri</th><th scope="col">sat</th>
-              </tr>
-            </thead>
-            <tbody id="calendar-days"></tbody>
-          </table>
-          <p class="date-note"><time datetime="2027-01-29">Friday, January 29, 2027</time></p>
-        </div>
-        <div class="polaroid">
-          <!-- PHOTO SLOT: Save the Date polaroid. -->
-          <div class="photo" data-src="NEL09290.JPEG" data-alt="Save the Date polaroid">
-            <span class="slot" aria-hidden="true">Save the Date polaroid</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- PHOTO SLOT: Wide photo before the venues. -->
-      <div class="photo banner" data-src="NEL09736.JPEG" data-alt="Wide photo before the venues">
-        <span class="slot" aria-hidden="true">Wide photo before the venues</span>
-      </div>
-
-      <section class="paper venues" aria-label="Ceremony and reception">
-        <article class="venue-row">
-          <!-- PHOTO SLOT: Church illustration. -->
-          <div class="photo venue-art" data-src="Church.jpg" data-alt="">
-            <span class="slot" aria-hidden="true">Ceremony illustration</span>
-          </div>
-          <div class="venue-card">
-            <h2 class="script">Ceremony</h2>
-            <p><strong>St. Joseph Worker Cathedral</strong><br>
-              <time datetime="2027-01-29T13:30:00+08:00">1:30 PM</time>
-            </p>
-            <!-- PHOTO SLOT: Church interior. -->
-            <div class="photo venue-photo" data-src="CHURC INTERIOSADA.png" data-alt="Ceremony interior">
-              <span class="slot" aria-hidden="true">Ceremony interior</span>
-            </div>
-            <a class="button" href="https://maps.app.goo.gl/b1vxx1YNu61sH9Z78?g_st=ic" target="_blank" rel="noopener noreferrer">
-              Church directions <span aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
-        </article>
-
-        <article class="venue-row reverse">
-          <!-- PHOTO SLOT: Reception illustration. -->
-          <div class="photo venue-art" data-src="RECEPTION ILUS.jpg" data-alt="">
-            <span class="slot" aria-hidden="true">Reception illustration</span>
-          </div>
-          <div class="venue-card">
-            <h2 class="script">Reception</h2>
-            <p><strong>Grandiya Venue and Restaurant</strong></p>
-            <!-- PHOTO SLOT: Reception interior. -->
-            <div class="photo venue-photo" data-src="GRANDIYA VENUE 2.png" data-alt="Reception interior">
-              <span class="slot" aria-hidden="true">Reception interior</span>
-            </div>
-            <a class="button" href="https://maps.app.goo.gl/Ykd8cvr7oVVtwtkR7?g_st=ic" target="_blank" rel="noopener noreferrer">
-              Reception directions <span aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
-        </article>
-      </section>
-
-      <section class="timeline" aria-labelledby="timeline-title">
-        <h2 class="script" id="timeline-title">Wedding Day</h2>
-        <p class="tracking">Timeline</p>
-        <div class="moments">
-          <!-- PHOTO SLOTS: Timeline icons. -->
-          <div>
-            <div class="photo moment-icon" data-src="ring couple.png" data-alt=""><span class="slot" aria-hidden="true">Rings</span></div>
-            <strong>1:30 PM</strong><span>Ceremony</span>
-          </div>
-          <div>
-            <div class="photo moment-icon" data-src="photos.png" data-alt=""><span class="slot" aria-hidden="true">Camera</span></div>
-            <strong>3:00 PM</strong><span>Photo Session</span>
-          </div>
-          <div>
-            <div class="photo moment-icon" data-src="Dinner.png" data-alt=""><span class="slot" aria-hidden="true">Cake</span></div>
-            <strong>6:00 PM</strong><span>Reception</span>
-          </div>
-          <div>
-            <div class="photo moment-icon" data-src="party.png" data-alt=""><span class="slot" aria-hidden="true">Celebration</span></div>
-            <strong>7:00 PM</strong><span>Celebration</span>
-          </div>
-        </div>
-        <p class="handwritten">We look forward to sharing this day with you.</p>
-      </section>
-
-      <section class="paper dress" aria-labelledby="dress-title">
-        <h2 class="formal display" id="dress-title"><i>D</i>ress <i>C</i>ode</h2>
-        <!-- DRESS CODE: replace with confirmed colors. -->
-        <p class="formal feature">The Colors</p>
-        <ul class="swatches" aria-label="Sample color palette">
-          <li aria-label="Champagne"></li><li aria-label="Warm beige"></li><li aria-label="Light olive"></li>
-          <li aria-label="Sage olive"></li><li aria-label="Deep olive"></li>
-        </ul>
-        <div class="attire">
-          <!-- PHOTO SLOT: Left attire illustration. -->
-          <div class="photo attire-art" data-src="images/attire-left.jpg" data-alt=""><span class="slot" aria-hidden="true">Left attire illustration</span></div>
-          <div>
-            <h3 class="formal feature">Principal Sponsors</h3><p>details to be added.</p>
-            <h3 class="formal feature">Guests</h3><p>Guest attire details to be added.</p>
-          </div>
-          <!-- PHOTO SLOT: Right attire illustration. -->
-          <div class="photo attire-art" data-src="images/attire-right.jpg" data-alt=""><span class="slot" aria-hidden="true">Right attire illustration</span></div>
-        </div>
-      </section>
-
-      <!-- PHOTO SLOT: Wide photo before the entourage. -->
-      <div class="photo banner fade" data-src="images/before-entourage.jpg" data-alt="Wide photo before the entourage">
-        <span class="slot" aria-hidden="true">Wide photo before the entourage</span>
-      </div>
-
-      <section class="paper entourage botanical" id="entourage" tabindex="-1" aria-labelledby="entourage-title">
-        <!-- PHOTO SLOT: Entourage floral overlay. -->
-        <div class="photo bleed floral-photo" data-src="entouage overlay.jpg" data-alt="">
-          <span class="slot" aria-hidden="true">Entourage floral overlay</span>
-        </div>
-        <div class="botanical-content">
-          <p class="handwritten names-title">Jojie &amp; Claudenne</p>
-          <h2 class="formal tracking" id="entourage-title">Entourage</h2>
-
-          <div class="roster">
-            <div>
-              <h4>Parents of the Groom</h4>
-              <ul><li>Judy L. Villanueva</li><li>Gemma F. Villanueva</li></ul>
-            </div>
-            <div>
-              <h4>Parents of the Bride</h4>
-              <ul><li>Gregorio S. Guerrero Jr.</li><li>Elizabeth P. Guerrero</li></ul>
-            </div>
-
-            <h3 class="script">Primary Sponsors</h3>
-            <div class="name-pair">
-              <div>
-                <h4>Ninongs</h4>
-                <ul>
-                  <li>Mr. Noel Pinero</li><li>Mr. Bernardo Viana</li><li>Mr. Lito Delos Santos</li>
-                  <li>Mr. Fidelito Corpuz</li><li>Mr. Martin Ecalne</li> <li>Mr. Pablito Bating</li>
-                </ul>
-              </div>
-              <div>
-                <h4>Ninangs</h4>
-                <ul>
-                  <li>Mrs. Merly V. Bacay</li><li>Mrs. Mariphe M. Dusaran</li><li>Mrs. Ceferina Marquez</li>
-                  <li>Mrs. Freda Corpuz</li><li>Mrs. Violeta I. Montefalco</li><li>Mrs. Mylene I. Tandoy</li>
-                </ul>
-              </div>
-            </div>
-
-            <h3 class="script">Secondary Sponsors</h3>
-
-            <!-- SECONDARY SPONSORS: each row follows the Excel order, left then right. -->
-            <div class="secondary-pairs">
-              <div class="sponsor-pair">
-                <h4>Best Man</h4>
-                <h4>Matron of Honor</h4>
-                <p>Joemel Jhoy F. Villanueva</p>
-                <p>Ariane Faye L. Baniaga</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Candle</h4>
-                <h4>Candle</h4>
-                <p>Don Randell P. Oril</p>
-                <p>Mildred V. Bacay</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Cord</h4>
-                <h4>Cord</h4>
-                <p>Noel T. Pinero Jr.</p>
-                <p>Brenda Mae O. Villa</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Veil</h4>
-                <h4>Veil</h4>
-                <p>John Fabb A. Escarez</p>
-                <p>Carol Sheena Morales</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Groomsmen</h4>
-                <h4>Bridesmaids</h4>
-                <!-- Pair 1 -->
-                <p>Eugene D. Francisco</p>
-                <p>Ma. Princess Jane F. Villanueva</p>
-                <!-- Pair 2 -->
-                <p>Jerome C. Guerrero</p>
-                <p>Mars Nicole D. Guerrero</p>
-                <!-- Pair 3 -->
-                <p>Jerson F. Delgado</p>
-                <p>Lennie H. Lucena</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Bible Bearer</h4>
-                <h4>Flower Girls</h4>
-                <p>Liam Carl M. Data.</p>
-                <p>Bobbie</p>
-                <span aria-hidden="true"></span>
-                <p>Aya</p>
-              </div>
-
-              <div class="sponsor-pair">
-                <h4>Ring Bearer</h4>
-                <h4>Coin Bearer</h4>
-                <p>Derick Paul V. Mabini</p>
-                <p>Khaileb Aiden Masangkay</p
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="promises overlay">
-        <!-- PHOTO SLOT: Vow banner. -->
-        <div class="photo bleed" data-src="images/vow-banner.jpg" data-alt="">
-          <span class="slot" aria-hidden="true">Vow banner background</span>
-        </div>
-        <p class="handwritten vow-a">Till death</p>
-        <p class="handwritten vow-b">do us part</p>
-      </div>
-
-      <!-- PHOTO SLOTS: Vow polaroids 01 to 03. -->
-      <div class="polaroid-trio overlap" aria-label="Three pre-wedding photos">
-        <div class="polaroid"><div class="photo" data-src="images/vow-polaroid-01.jpg" data-alt="Vow polaroid 01"><span class="slot" aria-hidden="true">Vow polaroid 01</span></div></div>
-        <div class="polaroid"><div class="photo" data-src="images/vow-polaroid-02.jpg" data-alt="Vow polaroid 02"><span class="slot" aria-hidden="true">Vow polaroid 02</span></div></div>
-        <div class="polaroid"><div class="photo" data-src="images/vow-polaroid-03.jpg" data-alt="Vow polaroid 03"><span class="slot" aria-hidden="true">Vow polaroid 03</span></div></div>
-      </div>
-
-      <section class="paper reminders botanical" id="reminders" tabindex="-1" aria-labelledby="reminders-title">
-        <!-- PHOTO SLOT: Reminder floral overlay. -->
-        <div class="photo bleed floral-photo" data-src="reminder overlay.jpg" data-alt="">
-          <span class="slot" aria-hidden="true">Reminder floral overlay</span>
-        </div>
-        <div class="botanical-content">
-          <h2 class="formal display" id="reminders-title"><i>G</i>entle <i>R</i>eminders</h2>
-          <div class="reminder-copy">
-            <article><h3>Children</h3><p>To allow all of our guests to celebrate without distraction, we respectfully request that the wedding reception be an adults-only event. Thank you for your understanding.</p></article>
-            <article><h3>Arrival</h3><p>To ensure everything runs smoothly, please arrive at least 30 minutes before the ceremony starts. This will give you time to find your seat, take in the beautiful setup, and be fully present for our special moment.</p></article>
-            <article><h3>Gifts</h3><p>Your presence is already the greatest gift, but if you'd like to give something, cash gifts are preferred. This will help us start our new journey together in the most meaningful way.</p></article>
-          </div>
-        </div>
-      </section>
-
-      <!-- PHOTO SLOT: Black-and-white story banner. -->
-      <div class="photo banner torn mono" data-src="images/story-banner.jpg" data-alt="Black-and-white story banner">
-        <span class="slot" aria-hidden="true">Black-and-white story banner</span>
-      </div>
-
-      <section class="paper story" id="story" tabindex="-1" aria-labelledby="story-title">
-        <h2 class="formal display" id="story-title">Our Story</h2>
-        <p class="handwritten">a journey of forever</p>
-
-        <!-- PHOTO SLOTS: Hanging polaroids 01 to 03. -->
-        <div class="polaroid-trio hanging" aria-label="Three story photos">
-          <div class="polaroid"><div class="photo" data-src="images/story-hanging-01.jpg" data-alt="Hanging polaroid 01"><span class="slot" aria-hidden="true">Hanging polaroid 01</span></div></div>
-          <div class="polaroid"><div class="photo" data-src="images/story-hanging-02.jpg" data-alt="Hanging polaroid 02"><span class="slot" aria-hidden="true">Hanging polaroid 02</span></div></div>
-          <div class="polaroid"><div class="photo" data-src="images/story-hanging-03.jpg" data-alt="Hanging polaroid 03"><span class="slot" aria-hidden="true">Hanging polaroid 03</span></div></div>
-        </div>
-
-        <!-- STORY COPY: replace the three paragraphs with the couple's own story. -->
-        <p class="story-opening">This is where we&rsquo;ll share how our story began.</p>
-        <div class="story-columns">
-          <div>
-            <p>Our favorite memories will go here.</p>
-            <p>We&rsquo;ll also share how those moments led us to this day.</p>
-          </div>
-          <!-- PHOTO SLOTS: Story snapshots 01 to 03. -->
-          <div class="story-stack" aria-label="Three story snapshots">
-            <div class="polaroid"><div class="photo" data-src="images/story-stack-01.jpg" data-alt="Story snapshot 01"><span class="slot" aria-hidden="true">Story snapshot 01</span></div></div>
-            <div class="polaroid"><div class="photo" data-src="images/story-stack-02.jpg" data-alt="Story snapshot 02"><span class="slot" aria-hidden="true">Story snapshot 02</span></div></div>
-            <div class="polaroid"><div class="photo" data-src="images/story-stack-03.jpg" data-alt="Story snapshot 03"><span class="slot" aria-hidden="true">Story snapshot 03</span></div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="paper gallery" id="gallery" tabindex="-1" aria-labelledby="gallery-title">
-        <h2 class="formal display" id="gallery-title"><i>J</i>ojie &amp; <i>C</i>laudenne</h2>
-        <p class="tracking gallery-caption">Pre-wedding Photoshoot</p>
-
-        <!-- PHOTO SLOTS: Gallery 01 to 17. Change data-src to replace each photo. -->
-        <div class="mosaic">
-          <div class="photo g1" data-src="images/gallery-01.jpg" data-alt="Gallery 01"><span class="slot" aria-hidden="true">Gallery 01</span></div>
-          <div class="photo g2" data-src="images/gallery-02.jpg" data-alt="Gallery 02"><span class="slot" aria-hidden="true">Gallery 02</span></div>
-          <div class="photo g3" data-src="images/gallery-03.jpg" data-alt="Gallery 03"><span class="slot" aria-hidden="true">Gallery 03</span></div>
-          <div class="photo g4" data-src="images/gallery-04.jpg" data-alt="Gallery 04"><span class="slot" aria-hidden="true">Gallery 04</span></div>
-          <div class="photo g5" data-src="images/gallery-05.jpg" data-alt="Gallery 05"><span class="slot" aria-hidden="true">Gallery 05</span></div>
-          <div class="photo g6" data-src="images/gallery-06.jpg" data-alt="Gallery 06"><span class="slot" aria-hidden="true">Gallery 06</span></div>
-          <div class="photo g7" data-src="images/gallery-07.jpg" data-alt="Gallery 07"><span class="slot" aria-hidden="true">Gallery 07</span></div>
-          <div class="photo g8" data-src="images/gallery-08.jpg" data-alt="Gallery 08"><span class="slot" aria-hidden="true">Gallery 08</span></div>
-          <div class="photo g9" data-src="images/gallery-09.jpg" data-alt="Gallery 09"><span class="slot" aria-hidden="true">Gallery 09</span></div>
-          <div class="photo g10" data-src="images/gallery-10.jpg" data-alt="Gallery 10"><span class="slot" aria-hidden="true">Gallery 10</span></div>
-          <div class="photo g11" data-src="images/gallery-11.jpg" data-alt="Gallery 11"><span class="slot" aria-hidden="true">Gallery 11</span></div>
-          <div class="photo g12" data-src="images/gallery-12.jpg" data-alt="Gallery 12"><span class="slot" aria-hidden="true">Gallery 12</span></div>
-          <div class="photo g13" data-src="images/gallery-13.jpg" data-alt="Gallery 13"><span class="slot" aria-hidden="true">Gallery 13</span></div>
-          <div class="photo g14" data-src="images/gallery-14.jpg" data-alt="Gallery 14"><span class="slot" aria-hidden="true">Gallery 14</span></div>
-          <div class="photo g15" data-src="images/gallery-15.jpg" data-alt="Gallery 15"><span class="slot" aria-hidden="true">Gallery 15</span></div>
-          <div class="photo g16" data-src="images/gallery-16.jpg" data-alt="Gallery 16"><span class="slot" aria-hidden="true">Gallery 16</span></div>
-          <div class="photo g17" data-src="images/gallery-17.jpg" data-alt="Gallery 17"><span class="slot" aria-hidden="true">Gallery 17</span></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer"><a href="#home">Back to top</a></footer>
+    <!-- PHOTO SLOT: Right attire illustration. -->
+    <div class="photo attire-art" data-src="images/attire-right.jpg" data-alt="Principal sponsor attire example">
+      <span class="slot" aria-hidden="true">Right attire illustration</span>
+    </div>
   </div>
-</body>
-</html>
+
+  <div class="dress-guests">
+    <h3>Guests</h3>
+
+    <!-- PHOTO SLOT: Guest attire example. Change data-src if you use a different filename. -->
+    <div class="photo guest-attire-photo" data-src="images/guest-attire.jpg" data-alt="Examples of semi-formal guest attire">
+      <span class="slot" aria-hidden="true">Guest attire illustration</span>
+    </div>
+
+    <div class="dress-guest-copy">
+      <p>We would be delighted if you would join us in celebrating by wearing semi-formal attire.</p>
+      <p>We also highly encourage you to dress in the shades of our color palette.</p>
+      <p>For those part of the entourage, the bride and groom will reach out to you separately.</p>
+    </div>
+  </div>
+</section>
