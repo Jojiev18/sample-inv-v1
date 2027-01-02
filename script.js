@@ -1,6 +1,6 @@
 'use strict';
 
-// 01. Photo slots. Missing files leave the labeled frame in place.
+// 01. Photo slots. Missing files keep their placeholder frames.
 function loadPhoto(frame) {
   const image = new Image();
   image.alt = frame.dataset.alt || '';
@@ -17,7 +17,7 @@ function loadPhoto(frame) {
 const frames = [...document.querySelectorAll('.photo[data-src]')];
 const cover = document.querySelector('.hero-photo[data-src]');
 
-// Start loading the cover while guests are looking at the envelope.
+// Preload the cover while guests are looking at the envelope.
 if (cover) loadPhoto(cover);
 
 const otherFrames = frames.filter(frame => frame !== cover);
@@ -36,7 +36,7 @@ if ('IntersectionObserver' in window) {
   otherFrames.forEach(loadPhoto);
 }
 
-// 02. Envelope: release seal, unfold flap, lift letter, then reveal.
+// 02. Envelope and optional animation.
 const envelopeIntro = document.querySelector('#envelope-intro');
 const envelopeTrigger = document.querySelector('#envelope-trigger');
 const invitationPage = document.querySelector('#invitation-page');
@@ -46,6 +46,36 @@ const hint = envelopeTrigger.querySelector('.envelope-hint');
 const home = document.querySelector('#home');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let isOpening = false;
+
+function shouldReduceMotion() {
+  return reduceMotion.matches &&
+    !document.documentElement.classList.contains('motion-opt-in');
+}
+
+// This button is created here, so index.html does not need another edit.
+const playButton = document.createElement('button');
+playButton.type = 'button';
+playButton.className = 'play-opening';
+playButton.textContent = 'Play opening animation';
+playButton.setAttribute('aria-controls', 'invitation-page');
+envelopeIntro.querySelector('.envelope-layout').append(playButton);
+
+function updateOpeningChoice() {
+  if (isOpening) return;
+
+  playButton.hidden = !shouldReduceMotion();
+  hint.textContent = shouldReduceMotion()
+    ? 'Tap the seal to open without animation'
+    : 'Tap the seal to open';
+}
+
+updateOpeningChoice();
+
+if (typeof reduceMotion.addEventListener === 'function') {
+  reduceMotion.addEventListener('change', updateOpeningChoice);
+} else if (typeof reduceMotion.addListener === 'function') {
+  reduceMotion.addListener(updateOpeningChoice);
+}
 
 function playStep(className, element, animationName, fallbackMs) {
   return new Promise(resolve => {
@@ -70,61 +100,86 @@ function playStep(className, element, animationName, fallbackMs) {
   });
 }
 
+// scroll-behavior is normally smooth. Temporarily use auto for the reveal.
+function scrollImmediately(callback) {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  callback();
+  root.style.scrollBehavior = previous;
+}
+
 function focusInvitation() {
   const linkedSection = document.getElementById(location.hash.slice(1));
 
-  if (linkedSection && invitationPage.contains(linkedSection) &&
-      linkedSection.matches('main section[id]')) {
+  if (
+    linkedSection &&
+    invitationPage.contains(linkedSection) &&
+    linkedSection.matches('main section[id]')
+  ) {
     linkedSection.focus({ preventScroll: true });
-    if (linkedSection === home) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    } else {
-      linkedSection.scrollIntoView({ behavior: 'instant' });
+
+    if (linkedSection !== home) {
+      scrollImmediately(() => linkedSection.scrollIntoView());
     }
   } else {
     home.focus({ preventScroll: true });
   }
 }
 
-envelopeTrigger.addEventListener('click', async () => {
+async function openInvitation(playAnimation = false) {
   if (isOpening) return;
-
   isOpening = true;
+
+  if (playAnimation) {
+    // Explicit choice for this page visit only. No device settings change.
+    document.documentElement.classList.add('motion-opt-in');
+  }
+
   envelopeTrigger.setAttribute('aria-disabled', 'true');
+  playButton.disabled = true;
   hint.textContent = 'Opening invitation';
 
-  if (!reduceMotion.matches) {
-    // The home stays hidden for both of these steps.
+  if (!shouldReduceMotion()) {
     await playStep('gate-unfolding', flap, 'gate-flap-unfold', 2050);
 
-    if (!reduceMotion.matches) {
+    if (!shouldReduceMotion()) {
       await playStep('gate-letter-up', letter, 'gate-letter-lift', 1350);
     }
   }
 
-  if (reduceMotion.matches) {
+  if (shouldReduceMotion()) {
     envelopeIntro.hidden = true;
     document.body.classList.remove('envelope-active');
     invitationPage.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollImmediately(() => window.scrollTo(0, 0));
     focusInvitation();
     return;
   }
 
-  // Keep the envelope on top while its background fades into the cover.
-  const transition = playStep('gate-departing', envelopeIntro, 'gate-scene-dissolve', 950);
+  // The envelope remains above the cover during the crossfade.
+  const transition = playStep(
+    'gate-departing',
+    envelopeIntro,
+    'gate-scene-dissolve',
+    950
+  );
 
   invitationPage.inert = true;
   invitationPage.hidden = false;
   document.body.classList.remove('envelope-active');
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  scrollImmediately(() => window.scrollTo(0, 0));
   invitationPage.classList.add('is-revealed');
 
   await transition;
+
   envelopeIntro.hidden = true;
   invitationPage.inert = false;
   focusInvitation();
-});
+}
+
+envelopeTrigger.addEventListener('click', () => openInvitation());
+playButton.addEventListener('click', () => openInvitation(true));
 
 // 03. Guest navigation.
 const menu = document.querySelector('#menu');
@@ -240,8 +295,7 @@ for (let day = 1 - firstWeekday; day <= 31;) {
   }
 }
 
-// Show the intro only after all its controls are ready.
-// If JavaScript is blocked, the invitation itself remains visible.
+// Show the intro only after its controls are ready.
 invitationPage.hidden = true;
 document.body.classList.add('envelope-active');
 envelopeIntro.hidden = false;
