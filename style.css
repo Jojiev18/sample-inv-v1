@@ -1149,4 +1149,109 @@ body.envelope-active { max-width: none; }
   grid-column: 1 / -1;
 }
 
+/* Dress Code: color palette, principal sponsor attire, and guest attire. */
+#dress-code .dress-heading {
+  margin-inline: auto;
+  padding-inline: 12px;
+}
 
+#dress-code .dress-palette {
+  flex-wrap: nowrap;
+  gap: clamp(7px, 2vw, 18px);
+}
+
+#dress-code .dress-palette li {
+  flex: 0 0 auto;
+  width: clamp(24px, 5.5vw, 52px);
+  background-color: var(--swatch);
+}
+
+#dress-code .dress-sponsors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2.8vw, 28px);
+  width: min(92%, 810px);
+  margin: clamp(18px, 4vw, 38px) auto 0;
+}
+
+#dress-code .dress-sponsors .attire-art {
+  width: 100%;
+}
+
+#dress-code .dress-sponsor-copy,
+#dress-code .dress-guests {
+  font-family: var(--sans);
+}
+
+#dress-code .dress-sponsor-copy h3,
+#dress-code .dress-guests h3 {
+  font-size: clamp(.92rem, 2.7vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+#dress-code .dress-role {
+  margin-top: clamp(12px, 2.6vw, 24px);
+}
+
+#dress-code .dress-role h4,
+#dress-code .dress-role p,
+#dress-code .dress-guest-copy {
+  font-size: clamp(.72rem, 1.75vw, 1rem);
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+#dress-code .dress-role p {
+  margin-top: .2rem;
+}
+
+#dress-code .dress-guests {
+  width: min(90%, 560px);
+  margin: clamp(20px, 4.5vw, 42px) auto 0;
+}
+
+#dress-code .guest-attire-photo {
+  width: min(52%, 235px);
+  aspect-ratio: 2.15 / 1;
+  margin: .8rem auto clamp(16px, 3.4vw, 28px);
+}
+
+#dress-code .guest-attire-photo:not(.has-image) {
+  background: #d6dac3;
+}
+
+#dress-code .guest-attire-photo img {
+  object-fit: contain;
+}
+
+#dress-code .dress-guest-copy p + p {
+  margin-top: .95rem;
+}
+
+@media (max-width: 420px) {
+  #dress-code .dress-sponsors {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.75fr) minmax(0, .85fr);
+  }
+
+  #dress-code .dress-sponsors .slot {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Music control beside the invitation menu. */
+.bar .music-toggle {
+  min-height: 44px;
+  margin-right: 8px;
+  padding: .4rem .75rem;
+  border: 1px solid #78896e;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #2d4734;
+  font: 700 clamp(.78rem, 2.2vw, .95rem)/1.2 var(--sans);
+}
+
+.bar .music-toggle:hover {
+  background: #eef0e7;
+}
